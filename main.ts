@@ -4,8 +4,15 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 // "<sum> <count>" to /output. Only lines whose amount is an integer count.
 // Sums can pass 2^53, so the accumulator is a BigInt.
 
+// Input/output locations: the sandbox mounts them at /input and /output,
+// and every driver also names them in the environment (the process
+// driver points them at host directories instead). Read the variables
+// first so the program works under both.
+const inputDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
 // Find the one input file.
-const names = readdirSync("/input");
+const names = readdirSync(inputDir);
 let inName = "";
 for (const n of names) {
   if (n.endsWith(".in")) {
@@ -14,7 +21,7 @@ for (const n of names) {
   }
 }
 const id = inName.slice(0, -3);
-const buf = readFileSync("/input/" + inName);
+const buf = readFileSync(inputDir + "/" + inName);
 const len = buf.length;
 
 let sum = 0n;
@@ -197,5 +204,5 @@ while (pos < len) {
   pos = nl + 1;
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/" + id + ".out", sum.toString() + " " + count + "\n");
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(outputDir + "/" + id + ".out", sum.toString() + " " + count + "\n");
